@@ -7,6 +7,9 @@
 
   var lastKey = null;
   var bound = false;
+  /* объект, для которого сейчас построена панель: поля помечаются data-obj,
+     чтобы игнорировать запоздавшие события от полей другого объекта */
+  var ownerId = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -20,6 +23,8 @@
     return s === '-0' ? '0' : s;
   }
 
+  function own() { return ownerId ? ' data-obj="' + esc(ownerId) + '"' : ''; }
+
   function section(title, inner, extraClass) {
     return '<div class="props-section' + (extraClass ? ' ' + extraClass : '') + '">' +
       (title ? '<h3 class="props-title">' + title + '</h3>' : '') + inner + '</div>';
@@ -32,7 +37,7 @@
     var shown = (value === null || value === undefined || value === '') ? '' : f(value, opts.decimals == null ? 2 : opts.decimals);
     return '<div class="field">' +
       '<label class="field-label" for="p-' + prop + '">' + label + '</label>' +
-      '<input class="input num" id="p-' + prop + '" data-prop="' + prop + '" data-kind="num"' + extra +
+      '<input class="input num" id="p-' + prop + '" data-prop="' + prop + '" data-kind="num"' + extra + own() +
       ' type="number" step="' + (opts.step == null ? 0.1 : opts.step) + '"' +
       (opts.min != null ? ' min="' + opts.min + '"' : '') +
       (opts.max != null ? ' max="' + opts.max + '"' : '') +
@@ -43,13 +48,13 @@
     opts = opts || {};
     return '<div class="field">' +
       (label ? '<label class="field-label" for="p-' + prop + '">' + label + '</label>' : '') +
-      '<textarea class="textarea" id="p-' + prop + '" data-prop="' + prop + '" data-kind="text" rows="' +
+      '<textarea class="textarea" id="p-' + prop + '" data-prop="' + prop + '" data-kind="text"' + own() + ' rows="' +
       (opts.rows || 3) + '"' + (opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : '') + '>' +
       esc(value) + '</textarea></div>';
   }
   function fieldSelect(prop, label, options, value, opts) {
     var html = '<div class="field"><label class="field-label" for="p-' + prop + '">' + label + '</label>' +
-      '<select class="select" id="p-' + prop + '" data-prop="' + prop + '" data-kind="select"' +
+      '<select class="select" id="p-' + prop + '" data-prop="' + prop + '" data-kind="select"' + own() +
       (opts && opts.disabled ? ' disabled' : '') + '>';
     for (var i = 0; i < options.length; i++) {
       var o = options[i];
@@ -62,7 +67,7 @@
     for (var i = 0; i < options.length; i++) {
       var o = options[i];
       html += '<button class="seg-btn' + (String(o.v) === String(value) ? ' is-active' : '') + '" data-seg-prop="' + prop +
-        '" data-value="' + esc(o.v) + '"' + (o.title ? ' title="' + esc(o.title) + '"' : '') + '>' + o.l + '</button>';
+        '" data-value="' + esc(o.v) + '"' + own() + (o.title ? ' title="' + esc(o.title) + '"' : '') + '>' + o.l + '</button>';
     }
     return html + '</div></div>';
   }
@@ -70,7 +75,7 @@
     var html = '<div class="check-row">';
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      html += '<label class="check"><input type="checkbox" data-prop="' + it.prop + '" data-kind="check"' +
+      html += '<label class="check"><input type="checkbox" data-prop="' + it.prop + '" data-kind="check"' + own() +
         (it.value ? ' checked' : '') + '><span>' + esc(it.label) + '</span></label>';
     }
     return html + '</div>';
@@ -259,7 +264,9 @@
     lastKey = key;
     if (title) title.textContent = obj ? (obj.type === 'text' ? 'Текст' : obj.type === 'rect' ? 'Рамка' :
       obj.type === 'circle' ? 'Отверстие' : obj.type === 'line' ? 'Линия' : 'Изображение') : 'Документ';
+    ownerId = obj ? obj.id : null;
     body.innerHTML = obj ? buildObjectPanel(app, obj) : buildDocPanel(app);
+    ownerId = null;
     body.setAttribute('data-built', '1');
     bindEvents(app, body);
     if (obj) {
@@ -295,6 +302,10 @@
     if (!el || !el.getAttribute) return;
     var prop = el.getAttribute('data-prop');
     if (!prop) return;
+    /* запоздавшее событие от поля, которое относилось к другому объекту
+       (Chrome присылает change старого поля уже после смены выделения) */
+    var owner = el.getAttribute('data-obj');
+    if (owner && NP.ui.app && NP.ui.app.getSelection() !== owner) return;
     var app = NP.ui.app;
     var obj = app.getSelectedObject();
     var val = readValue(el);
@@ -323,6 +334,8 @@
   function onClick(e) {
     var seg = e.target.closest ? e.target.closest('[data-seg-prop]') : null;
     if (seg) {
+      var owns = seg.getAttribute('data-obj');
+      if (owns && NP.ui.app && NP.ui.app.getSelection() !== owns) return;
       var prop = seg.getAttribute('data-seg-prop');
       var value = seg.getAttribute('data-value');
       var app = NP.ui.app;
