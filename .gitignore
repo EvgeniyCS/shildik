@@ -1,0 +1,6 @@
+# служебные артефакты проверок
+docs/qa/
+docs/integration/
+*.log
+Thumbs.db
+.DS_Store

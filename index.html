@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<title>Шильдик — редактор бирок и шильдиков</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6feb'/%3E%3Crect x='6' y='9' width='20' height='14' rx='3' fill='none' stroke='%23ffffff' stroke-width='1.7'/%3E%3Cpath d='M10 14h12M10 18h8' stroke='%23ffffff' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ======================= SVG-СПРАЙТ ИКОНОК (24×24, stroke currentColor) ======================= -->
+<svg id="icon-sprite" class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <!-- Эмблема приложения: шильдик с двумя винтами -->
+  <symbol id="i-logo" viewBox="0 0 24 24">
+    <rect x="2.6" y="6.2" width="18.8" height="11.6" rx="2.4"/>
+    <circle cx="6.4" cy="12" r="1.05"/>
+    <circle cx="17.6" cy="12" r="1.05"/>
+    <path d="M9.6 10.4h5.2M9.6 13.6h3.4"/>
+  </symbol>
+  <symbol id="i-logo-mark" viewBox="0 0 24 24"><use href="#i-logo"/></symbol>
+
+  <symbol id="i-file" viewBox="0 0 24 24">
+    <path d="M14 3h-7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+    <path d="M14 3v5h5"/>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24">
+    <path d="M20 19.5a1.8 1.8 0 0 0 1.8-1.8v-8.4a1.8 1.8 0 0 0-1.8-1.8h-7.4l-2.4-2.2a1.8 1.8 0 0 0-1.4-.7H4a1.8 1.8 0 0 0-1.8 1.8v11.3A1.8 1.8 0 0 0 4 19.5z"/>
+  </symbol>
+  <symbol id="i-save" viewBox="0 0 24 24">
+    <path d="M15.2 3a2 2 0 0 1 1.4.6l4.8 4.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+    <path d="M17 21v-8H7v8"/>
+    <path d="M7 3v5h8"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M12 3.5v11.6"/>
+    <path d="m7.5 10.6 4.5 4.5 4.5-4.5"/>
+    <path d="M4.5 20.5h15"/>
+  </symbol>
+  <symbol id="i-vector" viewBox="0 0 24 24">
+    <path d="M5.5 18.5C9 17 13.5 13.5 18.5 5.5"/>
+    <rect x="3.2" y="16.2" width="4.6" height="4.6" rx="1.2"/>
+    <rect x="16.2" y="3.2" width="4.6" height="4.6" rx="1.2"/>
+  </symbol>
+  <symbol id="i-image" viewBox="0 0 24 24">
+    <rect x="3" y="4.5" width="18" height="15" rx="2.4"/>
+    <circle cx="8.6" cy="9.6" r="1.5"/>
+    <path d="M3.6 18.2 9 13l3.6 3.2 3.2-2.8 4.6 4.4"/>
+  </symbol>
+  <symbol id="i-batch" viewBox="0 0 24 24">
+    <path d="m12 3.4 8.6 4.5L12 12.4 3.4 7.9z"/>
+    <path d="m3.4 12.4 8.6 4.5 8.6-4.5"/>
+    <path d="m3.4 16.8 8.6 4.5 8.6-4.5"/>
+  </symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24">
+    <path d="M4 9.6h9.3a5.2 5.2 0 0 1 0 10.4h-1.8"/>
+    <path d="m8.6 5.2-4.4 4.4 4.4 4.4"/>
+  </symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24">
+    <path d="M20 9.6h-9.3a5.2 5.2 0 0 0 0 10.4h1.8"/>
+    <path d="m15.4 5.2 4.4 4.4-4.4 4.4"/>
+  </symbol>
+  <symbol id="i-zoom-in" viewBox="0 0 24 24">
+    <circle cx="10.6" cy="10.6" r="6.6"/>
+    <path d="m15.6 15.6 5 5"/>
+    <path d="M10.6 7.9v5.4M7.9 10.6h5.4"/>
+  </symbol>
+  <symbol id="i-zoom-out" viewBox="0 0 24 24">
+    <circle cx="10.6" cy="10.6" r="6.6"/>
+    <path d="m15.6 15.6 5 5"/>
+    <path d="M7.9 10.6h5.4"/>
+  </symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24">
+    <path d="M4 9.2V6a2 2 0 0 1 2-2h3.2"/>
+    <path d="M14.8 4H18a2 2 0 0 1 2 2v3.2"/>
+    <path d="M20 14.8V18a2 2 0 0 1-2 2h-3.2"/>
+    <path d="M9.2 20H6a2 2 0 0 1-2-2v-3.2"/>
+    <rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.2"/>
+  </symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24">
+    <rect x="3.5" y="3.5" width="17" height="17" rx="2.2"/>
+    <path d="M9 3.5v17M15 3.5v17M3.5 9h17M3.5 15h17"/>
+  </symbol>
+  <symbol id="i-magnet" viewBox="0 0 24 24">
+    <path d="M6.6 3.5v8.2a5.4 5.4 0 0 0 10.8 0V3.5"/>
+    <path d="M6.6 8h4M13.4 8h4"/>
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.3 8 4.6 5 4.6v13c3 0 5.3.7 7 1.9 1.7-1.2 4-1.9 7-1.9v-13c-3 0-5.3.7-7 1.9Z"/><path d="M12 6.5v13"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M9.7 9.5a2.4 2.4 0 1 1 3.6 2.2c-.8.5-1.3 1-1.3 1.9"/>
+    <path d="M12 16.6h.01"/>
+  </symbol>
+  <symbol id="i-text" viewBox="0 0 24 24">
+    <path d="M5 6.2V4.5h14v1.7"/>
+    <path d="M12 4.5v15"/>
+    <path d="M8.6 19.5h6.8"/>
+  </symbol>
+  <symbol id="i-line" viewBox="0 0 24 24">
+    <path d="M5.2 18.8 18.8 5.2"/>
+    <circle cx="4.6" cy="19.4" r="1.5"/>
+    <circle cx="19.4" cy="4.6" r="1.5"/>
+  </symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.4"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="7.4"/>
+    <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6"/>
+  </symbol>
+  <symbol id="i-shapes" viewBox="0 0 24 24">
+    <path d="m8.2 4.2 4 7.1H4.2z"/>
+    <rect x="12.6" y="12.6" width="7.4" height="7.4" rx="1.6"/>
+  </symbol>
+  <symbol id="i-dxf" viewBox="0 0 24 24">
+    <path d="M14 3h-7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+    <path d="M14 3v5h5"/>
+    <path d="M8.4 17.2 10.6 13l2 2.4 2.6-4"/>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24">
+    <path d="M2.9 12S6.7 5.9 12 5.9 21.1 12 21.1 12 17.3 18.1 12 18.1 2.9 12 2.9 12z"/>
+    <circle cx="12" cy="12" r="3.1"/>
+  </symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24">
+    <path d="M10 6.2A9.6 9.6 0 0 1 12 6c5.3 0 9.1 6 9.1 6a16.5 16.5 0 0 1-3.4 4.1"/>
+    <path d="M6.4 7.8A16.8 16.8 0 0 0 2.9 12S6.7 18.1 12 18.1a9.4 9.4 0 0 0 4.2-1"/>
+    <path d="M9.9 9.9a3.1 3.1 0 0 0 4.3 4.3"/>
+    <path d="m3.6 3.6 16.8 16.8"/>
+  </symbol>
+  <symbol id="i-duplicate" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.7" height="11.7" rx="2.2"/>
+    <path d="M5.5 15.2h-.3a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2h7.7a2 2 0 0 1 2 2v.3"/>
+  </symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24">
+    <path d="M12 19V5.2"/>
+    <path d="m6.4 10.6 5.6-5.6 5.6 5.6"/>
+  </symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24">
+    <path d="M12 5v13.8"/>
+    <path d="m6.4 13.4 5.6 5.6 5.6-5.6"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <path d="M4.4 6.4h15.2"/>
+    <path d="M9.4 6.4V4.8a1.4 1.4 0 0 1 1.4-1.4h2.4a1.4 1.4 0 0 1 1.4 1.4v1.6"/>
+    <path d="m6.6 6.4.8 12.5a1.7 1.7 0 0 0 1.7 1.6h5.8a1.7 1.7 0 0 0 1.7-1.6l.8-12.5"/>
+    <path d="M10.2 10.4v6M13.8 10.4v6"/>
+  </symbol>
+  <symbol id="i-align-left" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 10.5h9.5M4 15h16M4 19.5h9.5"/>
+  </symbol>
+  <symbol id="i-align-center" viewBox="0 0 24 24">
+    <path d="M4 6h16M7.2 10.5h9.6M4 15h16M8.2 19.5h7.6"/>
+  </symbol>
+  <symbol id="i-align-right" viewBox="0 0 24 24">
+    <path d="M4 6h16M10.5 10.5H20M4 15h16M10.5 19.5H20"/>
+  </symbol>
+</svg>
+
+<div id="app">
+
+  <!-- ============================================ ВЕРХНЯЯ ПАНЕЛЬ ============================================ -->
+  <header id="topbar">
+    <div class="tb-brand">
+      <span class="tb-logo"><svg class="icon"><use href="#i-logo"/></svg></span>
+      <div class="tb-titles">
+        <div class="tb-title">Шильдик</div>
+        <div class="tb-sub" id="doc-name" title="Нажмите, чтобы переименовать проект">ИБП 002-04-26</div>
+      </div>
+    </div>
+
+    <div class="tb-group">
+      <button class="btn" id="btn-new" title="Новый проект (Ctrl+N)">
+        <svg class="icon"><use href="#i-file"/></svg><span>Новый</span></button>
+      <button class="btn" id="btn-open" title="Открыть проект (Ctrl+O)">
+        <svg class="icon"><use href="#i-folder"/></svg><span>Открыть</span></button>
+      <button class="btn" id="btn-save" title="Сохранить проект (Ctrl+S)">
+        <svg class="icon"><use href="#i-save"/></svg><span>Сохранить</span></button>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <div class="tb-group">
+      <button class="btn btn-primary btn-export" id="btn-export-dxf" title="Экспорт DXF для лазера (Ctrl+E)">
+        <svg class="icon"><use href="#i-download"/></svg><span>Экспорт DXF</span></button>
+      <button class="btn" id="btn-export-svg" title="Экспорт SVG (вектор для CorelDRAW)">
+        <svg class="icon"><use href="#i-vector"/></svg><span>SVG</span></button>
+      <button class="btn" id="btn-export-png" title="Экспорт PNG (для согласования)">
+        <svg class="icon"><use href="#i-image"/></svg><span>PNG</span></button>
+      <button class="btn" id="btn-batch" title="Пакетная генерация по таблице">
+        <svg class="icon"><use href="#i-batch"/></svg><span>Пакет</span></button>
+      <button class="btn btn-guide" id="btn-guide" title="Инструкция по работе (F1)">
+        <svg class="icon"><use href="#i-book"/></svg><span>Инструкция</span></button>
+    </div>
+
+    <div class="tb-spacer"></div>
+
+    <div class="tb-group tb-group-icon">
+      <button class="icon-btn" id="btn-undo" title="Отменить (Ctrl+Z)">
+        <svg class="icon"><use href="#i-undo"/></svg></button>
+      <button class="icon-btn" id="btn-redo" title="Вернуть (Ctrl+Y)">
+        <svg class="icon"><use href="#i-redo"/></svg></button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group tb-zoom">
+      <button class="icon-btn" id="btn-zoom-out" title="Уменьшить">
+        <svg class="icon"><use href="#i-zoom-out"/></svg></button>
+      <button class="btn-zoom-label" id="zoom-label" title="Сбросить масштаб (Ctrl+0)">100%</button>
+      <button class="icon-btn" id="btn-zoom-in" title="Увеличить">
+        <svg class="icon"><use href="#i-zoom-in"/></svg></button>
+    </div>
+    <div class="tb-group">
+      <button class="icon-btn" id="btn-fit" title="Вписать в окно (Ctrl+1)">
+        <svg class="icon"><use href="#i-fit"/></svg></button>
+      <button class="icon-btn is-on" id="btn-grid" title="Сетка (Ctrl+G)">
+        <svg class="icon"><use href="#i-grid"/></svg></button>
+      <button class="icon-btn is-on" id="btn-snap" title="Привязка (Ctrl+H)">
+        <svg class="icon"><use href="#i-magnet"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ============================================ РАБОЧАЯ ОБЛАСТЬ ============================================ -->
+  <main id="workspace">
+
+    <!-- ---------------------------------------------------------- ЛЕВАЯ ПАНЕЛЬ -->
+    <aside id="left-panel" class="panel panel-left">
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" id="tab-plate" data-tab="plate" role="tab" aria-selected="true">Плита</button>
+        <button class="tab" id="tab-objects" data-tab="objects" role="tab" aria-selected="false">Объекты</button>
+        <button class="tab" id="tab-lib" data-tab="lib" role="tab" aria-selected="false">Шаблоны</button>
+      </div>
+
+      <div class="panel-body">
+        <!-- ---------- Плита ---------- -->
+        <section class="tab-pane is-active" id="pane-plate" data-pane="plate">
+          <div class="props-section">
+            <h3 class="props-title">Размеры плиты</h3>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="plate-width">Ширина, мм</label>
+                <input class="input num" id="plate-width" type="number" step="0.5" min="5" max="1000" value="100">
+              </div>
+              <div class="field">
+                <label class="field-label" for="plate-height">Высота, мм</label>
+                <input class="input num" id="plate-height" type="number" step="0.5" min="5" max="1000" value="43">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="plate-radius">Скругление углов, мм</label>
+              <input class="input num" id="plate-radius" type="number" step="0.5" min="0" max="100" value="3">
+            </div>
+          </div>
+
+          <div class="props-section">
+            <h3 class="props-title">Типовые размеры</h3>
+            <div class="chips" id="size-presets">
+              <button class="chip" data-w="77" data-h="28" type="button">77 × 28</button>
+              <button class="chip is-active" data-w="100" data-h="43" type="button">100 × 43</button>
+              <button class="chip" data-w="120" data-h="50" type="button">120 × 50</button>
+              <button class="chip" data-w="160" data-h="70" type="button">160 × 70</button>
+              <button class="chip" data-w="210" data-h="148" type="button">210 × 148</button>
+            </div>
+          </div>
+
+          <div class="props-section">
+            <h3 class="props-title">Слои лазера</h3>
+            <div class="legend">
+              <span class="legend-row"><span class="dot dot-cut"></span> Синий — рез (контур)</span>
+              <span class="legend-row"><span class="dot dot-engrave"></span> Красный — гравировка</span>
+            </div>
+            <p class="hint">Цвет объекта переключается в свойствах. В DXF каждый цвет — отдельный слой.</p>
+          </div>
+
+          <div class="props-section">
+            <button class="btn btn-block" id="btn-fit-plate" title="Подогнать плиту под содержимое">
+              <svg class="icon"><use href="#i-fit"/></svg><span>Подогнать под содержимое</span></button>
+          </div>
+        </section>
+
+        <!-- ---------- Объекты ---------- -->
+        <section class="tab-pane" id="pane-objects" data-pane="objects">
+          <div class="props-section">
+            <h3 class="props-title">Добавить</h3>
+            <div class="add-grid">
+              <button class="add-btn" id="btn-add-text" type="button" title="Добавить текст">
+                <svg class="icon"><use href="#i-text"/></svg><span>Текст</span></button>
+              <button class="add-btn" id="btn-add-line" type="button" title="Добавить линию">
+                <svg class="icon"><use href="#i-line"/></svg><span>Линия</span></button>
+              <button class="add-btn" id="btn-add-rect" type="button" title="Добавить рамку">
+                <svg class="icon"><use href="#i-square"/></svg><span>Рамка</span></button>
+              <button class="add-btn" id="btn-add-circle" type="button" title="Добавить отверстие">
+                <svg class="icon"><use href="#i-circle"/></svg><span>Отверстие</span></button>
+              <button class="add-btn" id="btn-add-logo" type="button" title="Добавить логотип">
+                <svg class="icon"><use href="#i-shapes"/></svg><span>Логотип</span></button>
+              <button class="add-btn" id="btn-add-dxf" type="button" title="Вставить фрагмент DXF">
+                <svg class="icon"><use href="#i-dxf"/></svg><span>DXF</span></button>
+            </div>
+            <p class="hint">Логотип: SVG, PNG/JPG (трассировка) или DXF.</p>
+          </div>
+
+          <div class="props-section props-section-grow">
+            <h3 class="props-title">Объекты <span class="count" id="objects-count">4</span></h3>
+            <div class="list" id="objects-list">
+              <!-- ДЕМО-СТРОКИ: js/ui/objects.js перезаписывает содержимое списка -->
+              <div class="list-row is-selected" data-id="t1">
+                <span class="dot dot-engrave"></span>
+                <span class="list-row-icon"><svg class="icon"><use href="#i-text"/></svg></span>
+                <span class="list-row-label">ИБП 002-04-26</span>
+                <button class="icon-btn row-btn" data-act="visible" type="button" title="Скрыть">
+                  <svg class="icon"><use href="#i-eye"/></svg></button>
+              </div>
+              <div class="list-row" data-id="l1">
+                <span class="dot dot-cut"></span>
+                <span class="list-row-icon"><svg class="icon"><use href="#i-line"/></svg></span>
+                <span class="list-row-label">Разделительная линия</span>
+                <button class="icon-btn row-btn" data-act="visible" type="button" title="Скрыть">
+                  <svg class="icon"><use href="#i-eye"/></svg></button>
+              </div>
+              <div class="list-row" data-id="r1">
+                <span class="dot dot-engrave"></span>
+                <span class="list-row-icon"><svg class="icon"><use href="#i-square"/></svg></span>
+                <span class="list-row-label">Рамка шильдика</span>
+                <button class="icon-btn row-btn" data-act="visible" type="button" title="Скрыть">
+                  <svg class="icon"><use href="#i-eye"/></svg></button>
+              </div>
+              <div class="list-row" data-id="c1">
+                <span class="dot dot-cut"></span>
+                <span class="list-row-icon"><svg class="icon"><use href="#i-circle"/></svg></span>
+                <span class="list-row-label">Отверстие Ø3,2</span>
+                <button class="icon-btn row-btn" data-act="visible" type="button" title="Скрыть">
+                  <svg class="icon"><use href="#i-eye"/></svg></button>
+              </div>
+            </div>
+            <div class="list-foot">
+              <button class="icon-btn" id="btn-obj-dup" type="button" title="Дублировать (Ctrl+D)">
+                <svg class="icon"><use href="#i-duplicate"/></svg></button>
+              <button class="icon-btn" id="btn-obj-up" type="button" title="Выше (Ctrl+])" disabled>
+                <svg class="icon"><use href="#i-arrow-up"/></svg></button>
+              <button class="icon-btn" id="btn-obj-down" type="button" title="Ниже (Ctrl+[)">
+                <svg class="icon"><use href="#i-arrow-down"/></svg></button>
+              <span class="list-foot-spacer"></span>
+              <button class="icon-btn btn-danger-ghost" id="btn-obj-del" type="button" title="Удалить (Del)">
+                <svg class="icon"><use href="#i-trash"/></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Шаблоны ---------- -->
+        <section class="tab-pane" id="pane-lib" data-pane="lib">
+          <div class="props-section">
+            <h3 class="props-title">Готовые шаблоны</h3>
+            <div class="tpl-grid" id="template-grid">
+              <!-- ДЕМО-КАРТОЧКИ: js/templates.js + UI перезаписывают содержимое -->
+              <button class="tpl-card" data-id="tpl-pasport" type="button">
+                <span class="tpl-thumb"><svg class="tpl-mini" viewBox="0 0 100 43" aria-hidden="true">
+                  <rect class="tpl-mini-plate" x="2" y="2" width="96" height="39" rx="2.4"/>
+                  <rect class="tpl-mini-line" x="9" y="8.5" width="42" height="3.4" rx="1.2"/>
+                  <rect class="tpl-mini-line" x="9" y="15.5" width="66" height="2.4" rx="1"/>
+                  <rect class="tpl-mini-line" x="9" y="21.1" width="58" height="2.4" rx="1"/>
+                  <rect class="tpl-mini-line" x="9" y="26.7" width="50" height="2.4" rx="1"/>
+                  <rect class="tpl-mini-line" x="9" y="32" width="74" height="1.8" rx=".9"/>
+                </svg></span>
+                <span class="tpl-name">Паспортный шильдик</span>
+                <span class="tpl-desc">ГОСТ 2.601, 80 × 50 мм</span>
+              </button>
+
+              <button class="tpl-card" data-id="tpl-ibp-002" type="button">
+                <span class="tpl-thumb"><svg class="tpl-mini" viewBox="0 0 100 43" aria-hidden="true">
+                  <rect class="tpl-mini-plate" x="2" y="2" width="96" height="39" rx="3"/>
+                  <circle class="tpl-mini-cut" cx="7" cy="21.5" r="1.8"/>
+                  <circle class="tpl-mini-cut" cx="93" cy="21.5" r="1.8"/>
+                  <rect class="tpl-mini-line" x="14" y="10.5" width="48" height="3.6" rx="1.2"/>
+                  <rect class="tpl-mini-line" x="14" y="18" width="66" height="2.6" rx="1"/>
+                  <rect class="tpl-mini-line" x="14" y="24.5" width="58" height="2.6" rx="1"/>
+                </svg></span>
+                <span class="tpl-name">ИБП 002-04-26</span>
+                <span class="tpl-desc">100 × 43, R3, два отверстия</span>
+              </button>
+
+              <button class="tpl-card" data-id="tpl-vm" type="button">
+                <span class="tpl-thumb"><svg class="tpl-mini" viewBox="0 0 100 43" aria-hidden="true">
+                  <rect class="tpl-mini-plate" x="2" y="2" width="96" height="39" rx="5"/>
+                  <rect class="tpl-mini-line" x="10" y="10.5" width="58" height="4.6" rx="1.6"/>
+                  <rect class="tpl-mini-line" x="10" y="19.5" width="78" height="3.4" rx="1.2"/>
+                  <rect class="tpl-mini-line" x="10" y="27" width="70" height="3.4" rx="1.2"/>
+                </svg></span>
+                <span class="tpl-name">Вычислительный модуль</span>
+                <span class="tpl-desc">160 × 70 мм, три строки</span>
+              </button>
+
+              <button class="tpl-card" data-id="tpl-birtka" type="button">
+                <span class="tpl-thumb"><svg class="tpl-mini" viewBox="0 0 100 43" aria-hidden="true">
+                  <rect class="tpl-mini-plate" x="2" y="2" width="96" height="39" rx=".8"/>
+                  <circle class="tpl-mini-cut" cx="7.5" cy="21.5" r="2"/>
+                  <circle class="tpl-mini-cut" cx="92.5" cy="21.5" r="2"/>
+                  <rect class="tpl-mini-line" x="16" y="12.5" width="52" height="3.2" rx="1"/>
+                  <rect class="tpl-mini-line" x="16" y="20.5" width="64" height="2.6" rx="1"/>
+                  <rect class="tpl-mini-line" x="16" y="26.5" width="44" height="2.6" rx="1"/>
+                </svg></span>
+                <span class="tpl-name">Бирка 120 × 50</span>
+                <span class="tpl-desc">Кабельная бирка, Ø3,2 по краям</span>
+              </button>
+
+              <button class="tpl-card" data-id="tpl-a5" type="button">
+                <span class="tpl-thumb"><svg class="tpl-mini" viewBox="0 0 100 43" aria-hidden="true">
+                  <rect class="tpl-mini-plate" x="6" y="5" width="88" height="33" rx="2.4"/>
+                  <rect class="tpl-mini-line" x="13" y="11.5" width="46" height="2.8" rx="1"/>
+                  <rect class="tpl-mini-line" x="13" y="18" width="58" height="2.2" rx=".9"/>
+                  <rect class="tpl-mini-line" x="13" y="23.6" width="52" height="2.2" rx=".9"/>
+                </svg></span>
+                <span class="tpl-name">Шильдик 77 × 28</span>
+                <span class="tpl-desc">Мелкий, для корпусов и клемм</span>
+              </button>
+
+              <button class="tpl-card" data-id="tpl-invent" type="button">
+                <span class="tpl-thumb"><svg class="tpl-mini" viewBox="0 0 100 43" aria-hidden="true">
+                  <rect class="tpl-mini-plate" x="2" y="2" width="96" height="39" rx="2.6"/>
+                  <rect class="tpl-mini-frame" x="9" y="8" width="82" height="27" rx="1.6"/>
+                  <rect class="tpl-mini-line" x="15" y="13.5" width="34" height="3" rx="1"/>
+                  <rect class="tpl-mini-line" x="15" y="20.5" width="52" height="2.4" rx="1"/>
+                  <rect class="tpl-mini-line" x="15" y="26" width="44" height="2.4" rx="1"/>
+                </svg></span>
+                <span class="tpl-name">Инвентарная бирка</span>
+                <span class="tpl-desc">Номер, подразделение, дата</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="props-section">
+            <h3 class="props-title">Свои шаблоны</h3>
+            <div class="empty">
+              <svg class="icon"><use href="#i-batch"/></svg>
+              <div><strong>Своих шаблонов пока нет</strong></div>
+              <div>Настройте шильдик и нажмите «Сохранить как шаблон» в правой панели — заготовка появится здесь.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ---------------------------------------------------------------- СЦЕНА -->
+    <section id="stage">
+      <div id="ruler-corner">мм</div>
+      <div id="ruler-h" class="ruler ruler-h"><canvas id="ruler-h-canvas"></canvas></div>
+      <div id="ruler-v" class="ruler ruler-v"><canvas id="ruler-v-canvas"></canvas></div>
+      <div id="canvas-host">
+        <!-- Пустой SVG-слой сцены: js/preview.js задаёт viewBox и рисует документ. -->
+        <svg id="sheet" xmlns="http://www.w3.org/2000/svg" version="1.1"></svg>
+      </div>
+      <div id="statusbar">
+        <span class="status-item" id="status-cursor">X 63.4&nbsp;&nbsp;Y 12.8 мм</span>
+        <span class="status-item" id="status-plate">Плита 100 × 43 мм</span>
+        <span class="status-item" id="status-count">Рез: 2 · Гравировка: 2</span>
+        <span class="status-item status-hint" id="status-hint">Готово</span>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- ПРАВАЯ ПАНЕЛЬ -->
+    <aside id="right-panel" class="panel panel-right">
+      <div class="panel-head">
+        <h2 class="panel-title" id="props-title">Свойства</h2>
+      </div>
+      <div class="panel-body" id="props-body">
+        <!-- ДЕМО-КОНТЕНТ: js/ui/props.js перезаписывает блок свойствами выбранного объекта -->
+        <div class="props-section">
+          <h3 class="props-title">Текст</h3>
+          <div class="field">
+            <div class="field-label">Содержимое</div>
+            <textarea class="textarea" rows="2" spellcheck="false">ИБП 002-04-26</textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <div class="field-label">Шрифт</div>
+              <select class="select">
+                <option selected>ГОСТ тип А</option>
+                <option>ГОСТ тип А (узкий)</option>
+                <option>ГОСТ тип Б</option>
+                <option>Arial Narrow</option>
+                <option>Arial Narrow (жирный)</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-label">Размер, мм</div>
+              <input class="input num" type="number" value="3.5" step="0.1" min="0.5">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">Выравнивание</div>
+            <div class="seg">
+              <button class="seg-btn is-active" type="button" title="По левому краю">
+                <svg class="icon"><use href="#i-align-left"/></svg></button>
+              <button class="seg-btn" type="button" title="По центру">
+                <svg class="icon"><use href="#i-align-center"/></svg></button>
+              <button class="seg-btn" type="button" title="По правому краю">
+                <svg class="icon"><use href="#i-align-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="props-section">
+          <h3 class="props-title">Слой лазера</h3>
+          <div class="field">
+            <div class="seg">
+              <button class="seg-btn" type="button" title="Рез — синий слой">
+                <span class="dot dot-cut"></span>Рез</button>
+              <button class="seg-btn is-active" type="button" title="Гравировка — красный слой">
+                <span class="dot dot-engrave"></span>Гравировка</button>
+            </div>
+          </div>
+          <div class="field check-row">
+            <label class="check"><input type="checkbox" checked><span>Видимый</span></label>
+            <label class="switch"><input type="checkbox"><span>Заблокировать</span></label>
+          </div>
+        </div>
+
+        <div class="props-section">
+          <h3 class="props-title">Положение и размер</h3>
+          <div class="field-row">
+            <div class="field">
+              <div class="field-label">X, мм</div>
+              <input class="input num" type="number" value="14" step="0.1">
+            </div>
+            <div class="field">
+              <div class="field-label">Y, мм</div>
+              <input class="input num" type="number" value="9.8" step="0.1">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <div class="field-label">Ширина</div>
+              <input class="input num" type="number" value="29.8" step="0.1">
+            </div>
+            <div class="field">
+              <div class="field-label">Высота</div>
+              <input class="input num" type="number" value="4.8" step="0.1">
+            </div>
+            <div class="field">
+              <div class="field-label">Поворот</div>
+              <input class="input num" type="number" value="0" step="1">
+            </div>
+          </div>
+        </div>
+
+        <div class="props-section">
+          <div class="row-actions">
+            <button class="btn btn-sm" type="button">
+              <svg class="icon"><use href="#i-fit"/></svg><span>По центру</span></button>
+            <button class="btn btn-sm btn-ghost" type="button">
+              <svg class="icon"><use href="#i-duplicate"/></svg><span>Дублировать</span></button>
+          </div>
+          <p class="hint"><span class="kbd">Shift</span> — сохранить пропорции,
+            <span class="kbd">Esc</span> — снять выделение.</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<input type="file" id="file-open" accept=".json,application/json" hidden>
+<input type="file" id="file-import" hidden>
+
+<script src="js/fonts/builtin.js"></script>
+<script src="js/font/ttf.js"></script>
+<script src="js/font/loader.js"></script>
+<script src="js/geom.js"></script>
+<script src="js/text.js"></script>
+<script src="js/util/csv.js"></script>
+<script src="js/util/zip.js"></script>
+<script src="js/dxf/writer.js"></script>
+<script src="js/dxf/reader.js"></script>
+<script src="js/import/svg.js"></script>
+<script src="js/import/raster.js"></script>
+<script src="js/model.js"></script>
+<script src="js/resolve.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/batch.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/ui/props.js"></script>
+<script src="js/ui/objects.js"></script>
+<script src="js/ui/modals.js"></script>
+<script src="js/ui/guide.js"></script>
+<script src="js/ui/app-ui.js"></script>
+<script src="js/export.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
